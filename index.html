@@ -1,0 +1,1965 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071827">
+
+<title>Hospital Analytics | Model Evaluation</title>
+
+<style>
+:root {
+    --navy: #071827;
+    --navy2: #10283c;
+    --teal: #12b8a6;
+    --cyan: #38d9cf;
+    --bg: #f3f7fa;
+    --white: #ffffff;
+    --muted: #8193a5;
+    --text: #182c3e;
+    --border: #e7edf2;
+    --shadow: 0 12px 35px rgba(17,43,65,.07);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.layout {
+    min-height: 100vh;
+    display: flex;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 255px;
+    background: var(--navy);
+    color: white;
+    padding: 27px 17px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 9px 35px;
+}
+
+.brand-logo {
+    width: 43px;
+    height: 43px;
+    background: linear-gradient(135deg,var(--teal),#167b9e);
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    font-weight: 900;
+    box-shadow: 0 5px 20px #12b8a650;
+}
+
+.brand h2 {
+    font-size: 16px;
+    letter-spacing: .2px;
+}
+
+.brand p {
+    color: #91a8b8;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.menu-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #71899d;
+    padding: 10px 12px;
+    font-weight: bold;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border: none;
+    color: #b6c7d4;
+    background: transparent;
+    padding: 14px 13px;
+    border-radius: 10px;
+    margin: 4px 0;
+    text-align: left;
+    gap: 13px;
+    transition: .25s;
+    font-size: 13px;
+}
+
+.nav-btn .ico {
+    width: 22px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.nav-btn:hover {
+    background: #ffffff12;
+    color: white;
+    transform: translateX(3px);
+}
+
+.nav-btn.active {
+    background: linear-gradient(100deg,#12b8a63a,#12b8a610);
+    color: #51e5d7;
+    border-left: 3px solid var(--teal);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 16px 10px;
+    border-top: 1px solid #ffffff18;
+    color: #8ba1b3;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+/* MAIN */
+
+.main {
+    margin-left: 255px;
+    width: calc(100% - 255px);
+    min-width: 0;
+}
+
+.topbar {
+    height: 83px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 0 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.topbar h1 {
+    font-size: 19px;
+    color: var(--navy);
+}
+
+.topbar p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.top-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #168b7d;
+    background: #e7f8f5;
+    border-radius: 30px;
+    padding: 9px 13px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background: #13b89e;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% { box-shadow: 0 0 0 6px #12b8a625; }
+}
+
+.mobile-menu {
+    display: none;
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 9px 12px;
+    border-radius: 8px;
+}
+
+.page {
+    padding: 30px 35px 45px;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.tab {
+    display: none;
+    animation: appear .35s ease;
+}
+
+.tab.active {
+    display: block;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* WELCOME */
+
+.hero {
+    background: linear-gradient(115deg,#0b2337,#124c60 75%,#087e82);
+    border-radius: 19px;
+    padding: 34px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 27px;
+    box-shadow: 0 14px 30px #0b344329;
+}
+
+.hero:after {
+    content: "✚";
+    position: absolute;
+    right: 8%;
+    top: -55px;
+    font-size: 220px;
+    color: #ffffff0b;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 620px;
+}
+
+.hero-tag {
+    display: inline-block;
+    padding: 7px 11px;
+    background: #ffffff17;
+    border: 1px solid #ffffff20;
+    border-radius: 20px;
+    color: #75eee0;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+}
+
+.hero h2 {
+    font-size: clamp(23px,3vw,32px);
+    line-height: 1.3;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    font-size: 13px;
+    color: #c5dce4;
+    line-height: 1.8;
+}
+
+.hero-icon {
+    font-size: 75px;
+    position: relative;
+    z-index: 1;
+    margin-right: 25px;
+}
+
+/* HEADINGS */
+
+.section-head {
+    margin: 28px 0 18px;
+}
+
+.section-head h2 {
+    font-size: 19px;
+    color: var(--navy);
+    margin-bottom: 6px;
+}
+
+.section-head p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.section-title {
+    font-size: 14px;
+    margin-bottom: 17px;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 17px;
+    margin-bottom: 27px;
+}
+
+.stat {
+    background: white;
+    padding: 21px;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: .25s;
+}
+
+.stat:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px #10283c15;
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 19px;
+}
+
+.stat-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    background: #e8f8f6;
+    border-radius: 11px;
+    font-size: 19px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.stat h2 {
+    font-size: 27px;
+    color: var(--navy);
+    margin-bottom: 6px;
+}
+
+.stat small {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+/* CARDS */
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 19px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 23px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    min-width: 0;
+}
+
+.card h3 {
+    color: var(--navy);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.card-desc {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.card p, .card li {
+    font-size: 12px;
+    line-height: 1.9;
+    color: #64778a;
+}
+
+.card ul {
+    padding-left: 19px;
+}
+
+.card li {
+    margin-bottom: 5px;
+}
+
+/* TABLES */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 620px;
+}
+
+th {
+    text-align: left;
+    color: #72879a;
+    background: #f5f8fa;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    padding: 14px;
+}
+
+td {
+    border-bottom: 1px solid #edf1f4;
+    padding: 15px 14px;
+    font-size: 12px;
+    color: #43576a;
+}
+
+tbody tr:hover {
+    background: #f5fbfa;
+}
+
+.model-name {
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.score {
+    font-weight: 700;
+    color: #138e82;
+}
+
+.search-box, .select-box {
+    border: 1px solid #dce5ec;
+    padding: 11px 13px;
+    border-radius: 9px;
+    outline: none;
+    background: white;
+    font-size: 12px;
+    width: 100%;
+    max-width: 270px;
+}
+
+.search-box:focus, .select-box:focus {
+    border-color: var(--teal);
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 17px;
+}
+
+.btn {
+    border: none;
+    border-radius: 8px;
+    background: var(--teal);
+    color: white;
+    font-weight: 700;
+    padding: 11px 16px;
+    font-size: 11px;
+    transition: .2s;
+}
+
+.btn:hover {
+    background: #078f83;
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    background: white;
+    color: #137f78;
+    border: 1px solid #bce6e0;
+}
+
+.btn-outline:hover {
+    background: #e8f8f6;
+}
+
+/* BADGES */
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.badge-green {
+    color: #0c917e;
+    background: #e2f7f1;
+}
+
+.badge-blue {
+    color: #3974b4;
+    background: #e9f1fc;
+}
+
+/* PERFORMANCE BARS */
+
+.performance-item {
+    margin-bottom: 23px;
+}
+
+.performance-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.bar-bg {
+    background: #eaf0f3;
+    height: 11px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg,#0c9b91,#44d6c1);
+    border-radius: 20px;
+    transition: width 1s ease;
+}
+
+/* CHARTS */
+
+.chart-area {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 135px 1fr 50px;
+    gap: 12px;
+    align-items: center;
+}
+
+.chart-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #506578;
+}
+
+.chart-track {
+    height: 17px;
+    background: #edf2f5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.chart-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 1s ease;
+}
+
+.chart-value {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--navy);
+    text-align: right;
+}
+
+.legend {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 17px;
+    font-size: 10px;
+    color: #687c8d;
+}
+
+.legend span {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.legend i {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+}
+
+/* FINDINGS */
+
+.finding {
+    border-left: 4px solid var(--teal);
+    background: #f0faf8;
+    padding: 16px;
+    border-radius: 5px 10px 10px 5px;
+    margin-bottom: 13px;
+}
+
+.finding h4 {
+    font-size: 12px;
+    color: #117e76;
+    margin-bottom: 6px;
+}
+
+.finding p {
+    font-size: 11px;
+    color: #526a7a;
+    line-height: 1.7;
+}
+
+.method-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 15px;
+}
+
+.method {
+    background: #f5f9fb;
+    padding: 18px;
+    border-radius: 12px;
+}
+
+.method strong {
+    display: block;
+    font-size: 13px;
+    color: var(--navy);
+    margin: 10px 0;
+}
+
+.method p {
+    font-size: 11px;
+}
+
+.method-icon {
+    font-size: 24px;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    padding: 24px 10px;
+    color: #93a2af;
+    font-size: 10px;
+    line-height: 1.9;
+    margin-top: 25px;
+    border-top: 1px solid var(--border);
+}
+
+/* MOBILE */
+
+@media(max-width:1050px) {
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width:700px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: .3s;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .topbar {
+        padding: 0 15px;
+        height: 75px;
+    }
+
+    .topbar h1 {
+        font-size: 15px;
+    }
+
+    .mobile-menu {
+        display: block;
+    }
+
+    .page {
+        padding: 20px 14px;
+    }
+
+    .hero {
+        padding: 25px 19px;
+    }
+
+    .hero-icon {
+        font-size: 43px;
+        margin-right: 0;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+
+    .stat {
+        padding: 15px;
+    }
+
+    .stat h2 {
+        font-size: 22px;
+    }
+
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .method-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .top-status {
+        font-size: 9px;
+        padding: 7px;
+    }
+
+    .chart-row {
+        grid-template-columns: 100px 1fr 43px;
+        gap: 7px;
+    }
+}
+
+@media(max-width:380px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-logo">H+</div>
+        <div>
+            <h2>HealthAnalytics</h2>
+            <p>INTELLIGENCE DASHBOARD</p>
+        </div>
+    </div>
+
+    <div class="menu-label">MAIN NAVIGATION</div>
+
+    <nav>
+        <button class="nav-btn active" data-tab="home">
+            <span class="ico">⌂</span> Dashboard
+        </button>
+
+        <button class="nav-btn" data-tab="dataset">
+            <span class="ico">▤</span> Dataset Explorer
+        </button>
+
+        <button class="nav-btn" data-tab="performance">
+            <span class="ico">▥</span> Model Performance
+        </button>
+
+        <button class="nav-btn" data-tab="visualisations">
+            <span class="ico">▦</span> Visualisations
+        </button>
+
+        <button class="nav-btn" data-tab="analysis">
+            <span class="ico">◈</span> Analytical Findings
+        </button>
+
+        <button class="nav-btn" data-tab="about">
+            <span class="ico">ⓘ</span> About Project
+        </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <strong>HOSPITAL DATA SCIENCE</strong>
+        <br>Machine Learning Evaluation
+        <br>Academic Project · 2026
+    </div>
+
+</aside>
+
+
+<!-- MAIN -->
+<main class="main">
+
+<header class="topbar">
+
+    <div style="display:flex;align-items:center;gap:12px">
+        <button class="mobile-menu" id="menuBtn">☰</button>
+        <div>
+            <h1 id="pageTitle">Dashboard Overview</h1>
+            <p>Hospital Machine Learning Model Evaluation</p>
+        </div>
+    </div>
+
+    <div class="top-status">
+        <span class="dot"></span>
+        <span>Dashboard Active</span>
+    </div>
+
+</header>
+
+
+<div class="page">
+
+<!-- HOME -->
+<section class="tab active" id="home">
+
+    <div class="hero">
+        <div class="hero-content">
+            <span class="hero-tag">HEALTHCARE DATA INTELLIGENCE</span>
+            <h2>Hospital Machine Learning Model Evaluation</h2>
+            <p>
+                A data-driven platform for exploring, evaluating
+                and comparing machine learning model performance
+                through interactive analytics and visualisation.
+            </p>
+        </div>
+        <div class="hero-icon">✚</div>
+    </div>
+
+    <div class="section-head">
+        <h2>Performance at a Glance</h2>
+        <p>Key indicators from the hospital evaluation dataset.</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <div class="stat-top">
+                <span class="stat-label">MODELS EVALUATED</span>
+                <span class="stat-icon">🧠</span>
+            </div>
+            <h2 id="totalModels">3</h2>
+            <small>Machine learning algorithms</small>
+        </div>
+
+        <div class="stat">
+            <div class="stat-top">
+                <span class="stat-label">HIGHEST ACCURACY</span>
+                <span class="stat-icon">🎯</span>
+            </div>
+            <h2 id="highAccuracy">56.00%</h2>
+            <small id="accuracyWinner">Logistic Regression</small>
+        </div>
+
+        <div class="stat">
+            <div class="stat-top">
+                <span class="stat-label">HIGHEST RECALL</span>
+                <span class="stat-icon">📈</span>
+            </div>
+            <h2 id="highRecall">77.36%</h2>
+            <small id="recallWinner">Logistic Regression</small>
+        </div>
+
+        <div class="stat">
+            <div class="stat-top">
+                <span class="stat-label">HIGHEST F1 SCORE</span>
+                <span class="stat-icon">🏆</span>
+            </div>
+            <h2 id="highF1">65.08%</h2>
+            <small id="f1Winner">Logistic Regression</small>
+        </div>
+
+    </div>
+
+    <div class="grid-2">
+
+        <div class="card">
+            <h3>Project Overview</h3>
+            <p class="card-desc">
+                Understanding the purpose of this evaluation.
+            </p>
+            <p>
+                This project compares three machine learning
+                algorithms using four standard classification
+                evaluation metrics.
+            </p>
+            <br>
+            <p>
+                The objective is to examine their relative
+                performance and identify areas requiring
+                further investigation and model improvement.
+            </p>
+            <br>
+            <button class="btn" data-go="about">Explore Project →</button>
+        </div>
+
+        <div class="card">
+            <h3>Leading Models by Metric</h3>
+            <p class="card-desc">
+                Highest recorded score for each evaluation metric.
+            </p>
+            <div id="homeLeaders"></div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h3>Models Included in This Study</h3>
+        <p class="card-desc">
+            The three algorithms included in the supplied dataset.
+        </p>
+        <div class="method-grid">
+            <div class="method">
+                <div class="method-icon">📊</div>
+                <strong>Logistic Regression</strong>
+                <p>A statistical classification algorithm used as one of the evaluated models.</p>
+            </div>
+            <div class="method">
+                <div class="method-icon">🌳</div>
+                <strong>Decision Tree</strong>
+                <p>A tree-based classification algorithm evaluated against the same metrics.</p>
+            </div>
+            <div class="method">
+                <div class="method-icon">🌲</div>
+                <strong>Random Forest</strong>
+                <p>An ensemble learning algorithm included in the model comparison.</p>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- DATASET -->
+<section class="tab" id="dataset">
+
+    <div class="section-head">
+        <h2>Dataset Explorer</h2>
+        <p>Search, inspect and download the hospital evaluation records.</p>
+    </div>
+
+    <div class="card">
+
+        <div class="toolbar">
+            <input class="search-box" id="searchInput"
+                   placeholder="Search model name...">
+
+            <button class="btn" id="downloadCSV">
+                ↓ Download CSV
+            </button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Machine Learning Model</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1 Score</th>
+                    </tr>
+                </thead>
+                <tbody id="datasetTable"></tbody>
+            </table>
+        </div>
+
+        <p id="recordCount" style="font-size:11px;color:#8494a3;margin-top:17px">
+            Showing 3 records
+        </p>
+
+    </div>
+
+    <div class="grid-2">
+
+        <div class="card">
+            <h3>Dataset Information</h3>
+            <p class="card-desc">Overview of the uploaded dataset.</p>
+            <div id="datasetInfo"></div>
+        </div>
+
+        <div class="card">
+            <h3>Evaluation Metrics</h3>
+            <p class="card-desc">Measurements used in this project.</p>
+            <p><strong>Accuracy:</strong> Overall proportion of correct predictions.</p>
+            <p><strong>Precision:</strong> Proportion of positive predictions that are correct.</p>
+            <p><strong>Recall:</strong> Proportion of actual positive cases identified.</p>
+            <p><strong>F1 Score:</strong> Harmonic mean of precision and recall.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PERFORMANCE -->
+<section class="tab" id="performance">
+
+    <div class="section-head">
+        <h2>Model Performance Evaluation</h2>
+        <p>Detailed comparison of the evaluated machine learning algorithms.</p>
+    </div>
+
+    <div class="card">
+
+        <h3>Performance Comparison Table</h3>
+        <p class="card-desc">All scores displayed as percentages.</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1 Score</th>
+                    </tr>
+                </thead>
+                <tbody id="performanceTable"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="grid-2">
+
+        <div class="card">
+            <h3>Accuracy Ranking</h3>
+            <p class="card-desc">Models ranked by accuracy.</p>
+            <div id="accuracyRanking"></div>
+        </div>
+
+        <div class="card">
+            <h3>F1 Score Ranking</h3>
+            <p class="card-desc">Models ranked by F1 score.</p>
+            <div id="f1Ranking"></div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h3>Best Model by Metric</h3>
+        <div id="metricWinners"></div>
+    </div>
+
+</section>
+
+
+<!-- VISUALISATIONS -->
+<section class="tab" id="visualisations">
+
+    <div class="section-head">
+        <h2>Interactive Data Visualisations</h2>
+        <p>Explore the performance of each model using graphical comparisons.</p>
+    </div>
+
+    <div class="card">
+
+        <div class="toolbar">
+            <div>
+                <h3>Performance Metric Comparison</h3>
+                <p class="card-desc">Select a metric to compare the models.</p>
+            </div>
+
+            <select class="select-box" id="metricSelect">
+                <option value="Accuracy">Accuracy</option>
+                <option value="Precision">Precision</option>
+                <option value="Recall">Recall</option>
+                <option value="F1 Score">F1 Score</option>
+            </select>
+        </div>
+
+        <div id="metricChart" class="chart-area"></div>
+
+    </div>
+
+    <div class="card">
+
+        <h3>All Model Metrics</h3>
+        <p class="card-desc">
+            Visual comparison of all four performance measurements.
+        </p>
+
+        <div id="allCharts"></div>
+
+        <div class="legend">
+            <span><i style="background:#12b8a6"></i> Performance score</span>
+            <span><i style="background:#eaf0f3"></i> Remaining percentage</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ANALYSIS -->
+<section class="tab" id="analysis">
+
+    <div class="section-head">
+        <h2>Analytical Findings</h2>
+        <p>Interpretation of the actual results in the evaluation dataset.</p>
+    </div>
+
+    <div class="card">
+        <h3>Key Research Findings</h3>
+        <p class="card-desc">
+            The following observations are generated from the uploaded scores.
+        </p>
+        <div id="findings"></div>
+    </div>
+
+    <div class="grid-2">
+
+        <div class="card">
+            <h3>Strengths of the Evaluation</h3>
+            <ul>
+                <li>Three different classification algorithms are compared.</li>
+                <li>Four standard performance metrics are considered.</li>
+                <li>Results are presented in numerical and graphical formats.</li>
+                <li>Performance differences can be examined.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Limitations</h3>
+            <ul>
+                <li>The dataset contains only three model evaluation records.</li>
+                <li>The underlying prediction task is not specified.</li>
+                <li>Test-set size and validation methodology are unavailable.</li>
+                <li>No confidence intervals or repeated validation results are supplied.</li>
+                <li>Clinical effectiveness cannot be established from these scores alone.</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h3>Overall Interpretation</h3>
+        <p>
+            A model should not be selected solely because it achieves
+            the highest value for one metric. The importance of each
+            metric depends on the prediction task, the consequences
+            of false positives and false negatives, and the clinical
+            context.
+        </p>
+        <br>
+        <p>
+            Further validation, clinical review and assessment of
+            data quality would be required before any model could
+            be considered for use in hospital decision-making.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Download Analysis Summary</h3>
+        <p class="card-desc">
+            Export a text summary of the calculated results.
+        </p>
+        <button class="btn" id="downloadReport">↓ Download Analysis Summary</button>
+    </div>
+
+</section>
+
+
+<!-- ABOUT -->
+<section class="tab" id="about">
+
+    <div class="section-head">
+        <h2>About This Project</h2>
+        <p>Background, objectives, methodology and technologies.</p>
+    </div>
+
+    <div class="card">
+        <h3>Project Background</h3>
+        <p>
+            This project presents a comparative evaluation of three
+            machine learning algorithms using a supplied hospital
+            model evaluation dataset. The purpose is to examine
+            their performance using selected classification metrics.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Research Objectives</h3>
+        <ul>
+            <li>Examine the hospital model evaluation dataset.</li>
+            <li>Compare Logistic Regression, Decision Tree and Random Forest.</li>
+            <li>Evaluate model performance using accuracy, precision, recall and F1 score.</li>
+            <li>Present results through interactive tables and visualisations.</li>
+            <li>Identify the highest-performing model for each metric.</li>
+            <li>Discuss limitations and opportunities for further improvement.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3>Research Methodology</h3>
+        <p>
+            A quantitative comparative approach is used.
+            The existing evaluation scores are loaded from a CSV file,
+            checked, analysed and presented using a web-based dashboard.
+        </p>
+        <br>
+        <p>
+            The study is based on secondary evaluation results.
+            It does not claim to have independently trained or
+            clinically validated the algorithms.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Technologies Used</h3>
+        <div class="method-grid">
+            <div class="method">
+                <div class="method-icon">🐍</div>
+                <strong>Python</strong>
+                <p>Data analysis and statistical processing.</p>
+            </div>
+            <div class="method">
+                <div class="method-icon">📊</div>
+                <strong>Pandas</strong>
+                <p>Dataset loading and data manipulation.</p>
+            </div>
+            <div class="method">
+                <div class="method-icon">🌐</div>
+                <strong>HTML, CSS & JS</strong>
+                <p>Website development and interactivity.</p>
+            </div>
+            <div class="method">
+                <div class="method-icon">📈</div>
+                <strong>Visualisation</strong>
+                <p>Graphical presentation of model results.</p>
+            </div>
+            <div class="method">
+                <div class="method-icon">🐙</div>
+                <strong>GitHub</strong>
+                <p>Project source code management.</p>
+            </div>
+            <div class="method">
+                <div class="method-icon">▲</div>
+                <strong>Vercel</strong>
+                <p>Website deployment and hosting.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Project Disclaimer</h3>
+        <p>
+            This dashboard is an academic model evaluation project.
+            It is not a medical device, diagnostic platform or
+            clinical decision support system. Its results should
+            not be used to make decisions about individual patients.
+        </p>
+    </div>
+
+</section>
+
+
+<footer class="footer">
+    <strong>HOSPITAL MACHINE LEARNING MODEL EVALUATION</strong>
+    <br>
+    Academic Data Analytics Project · 2026
+    <br>
+    Developed for educational and research purposes.
+</footer>
+
+</div>
+</main>
+</div>
+
+
+<script>
+
+// ======================================================
+// 1. DATASET
+// ======================================================
+
+// Actual values from the uploaded hospital CSV.
+// Scores are stored as decimal values.
+
+const fallbackData = [
+    {
+        Model: "Logistic Regression",
+        Accuracy: 0.56,
+        Precision: 0.561644,
+        Recall: 0.773585,
+        "F1 Score": 0.650794
+    },
+    {
+        Model: "Decision Tree",
+        Accuracy: 0.52,
+        Precision: 0.540984,
+        Recall: 0.622642,
+        "F1 Score": 0.578947
+    },
+    {
+        Model: "Random Forest",
+        Accuracy: 0.54,
+        Precision: 0.568627,
+        Recall: 0.547170,
+        "F1 Score": 0.557692
+    }
+];
+
+let data = [...fallbackData];
+
+const metrics = [
+    "Accuracy",
+    "Precision",
+    "Recall",
+    "F1 Score"
+];
+
+const colors = [
+    "#12b8a6",
+    "#4388d1",
+    "#e5a444",
+    "#9473d8"
+];
+
+let dataSource = "Embedded dataset fallback";
+
+
+// ======================================================
+// 2. LOAD CSV DATA
+// ======================================================
+
+function parseCSV(text) {
+
+    const lines = text.trim().split(/\r?\n/);
+
+    const headers = lines[0].split(",").map(x => x.trim());
+
+    return lines.slice(1).filter(x => x.trim()).map(line => {
+
+        const values = line.split(",");
+
+        const row = {};
+
+        headers.forEach((header, index) => {
+            const value = values[index]?.trim();
+
+            row[header] = metrics.includes(header)
+                ? Number(value)
+                : value;
+        });
+
+        return row;
+    });
+}
+
+
+async function loadData() {
+
+    try {
+
+        const response = await fetch(
+            "./hospital_model_evaluation.csv"
+        );
+
+        if (!response.ok) {
+            throw new Error("CSV file could not be loaded.");
+        }
+
+        const csvText = await response.text();
+
+        const loaded = parseCSV(csvText);
+
+        const valid = loaded.length > 0 &&
+            loaded.every(row =>
+                row.Model &&
+                metrics.every(metric =>
+                    Number.isFinite(row[metric]) &&
+                    row[metric] >= 0 &&
+                    row[metric] <= 1
+                )
+            );
+
+        if (!valid) {
+            throw new Error("Invalid CSV structure.");
+        }
+
+        data = loaded;
+        dataSource = "Live CSV dataset";
+
+    } catch(error) {
+
+        console.warn(
+            "Using the verified embedded dataset:",
+            error.message
+        );
+
+        data = [...fallbackData];
+        dataSource = "Embedded dataset fallback";
+
+    }
+
+    renderAll();
+}
+
+
+// ======================================================
+// 3. GENERAL FUNCTIONS
+// ======================================================
+
+function percent(value) {
+    return (value * 100).toFixed(2) + "%";
+}
+
+function winner(metric) {
+
+    return data.reduce((best, current) =>
+        current[metric] > best[metric] ? current : best
+    );
+
+}
+
+function createBar(label, value, color) {
+
+    return `
+        <div class="performance-item">
+
+            <div class="performance-label">
+                <span>${label}</span>
+                <span>${percent(value)}</span>
+            </div>
+
+            <div class="bar-bg">
+                <div class="bar-fill"
+                     style="width:${value * 100}%;background:${color}">
+                </div>
+            </div>
+
+        </div>
+    `;
+}
+
+
+// ======================================================
+// 4. DASHBOARD
+// ======================================================
+
+function renderDashboard() {
+
+    const acc = winner("Accuracy");
+    const rec = winner("Recall");
+    const f1 = winner("F1 Score");
+
+    document.getElementById("totalModels").textContent = data.length;
+
+    document.getElementById("highAccuracy").textContent =
+        percent(acc.Accuracy);
+
+    document.getElementById("accuracyWinner").textContent =
+        acc.Model;
+
+    document.getElementById("highRecall").textContent =
+        percent(rec.Recall);
+
+    document.getElementById("recallWinner").textContent =
+        rec.Model;
+
+    document.getElementById("highF1").textContent =
+        percent(f1["F1 Score"]);
+
+    document.getElementById("f1Winner").textContent =
+        f1.Model;
+
+    let html = "";
+
+    metrics.forEach((metric, index) => {
+
+        const best = winner(metric);
+
+        html += createBar(
+            metric + " — " + best.Model,
+            best[metric],
+            colors[index]
+        );
+
+    });
+
+    document.getElementById("homeLeaders").innerHTML = html;
+
+}
+
+
+// ======================================================
+// 5. DATASET TABLE
+// ======================================================
+
+function renderDataset(filter = "") {
+
+    const filtered = data.filter(row =>
+        row.Model.toLowerCase().includes(filter.toLowerCase())
+    );
+
+    document.getElementById("datasetTable").innerHTML =
+        filtered.map(row => `
+            <tr>
+                <td class="model-name">${row.Model}</td>
+                ${metrics.map(metric =>
+                    `<td class="score">${percent(row[metric])}</td>`
+                ).join("")}
+            </tr>
+        `).join("") ||
+        `<tr><td colspan="5">No matching records found.</td></tr>`;
+
+    document.getElementById("recordCount").textContent =
+        `Showing ${filtered.length} of ${data.length} records`;
+
+    document.getElementById("datasetInfo").innerHTML = `
+        <p><strong>Total records:</strong> ${data.length}</p>
+        <p><strong>Performance metrics:</strong> 4</p>
+        <p><strong>Data source:</strong> ${dataSource}</p>
+        <p><strong>Missing values:</strong> 0 in the supplied dataset</p>
+        <p><strong>File:</strong> hospital_model_evaluation.csv</p>
+    `;
+
+}
+
+
+// ======================================================
+// 6. PERFORMANCE TABLE
+// ======================================================
+
+function renderPerformance() {
+
+    const sorted = [...data].sort(
+        (a,b) => b.Accuracy - a.Accuracy
+    );
+
+    document.getElementById("performanceTable").innerHTML =
+        sorted.map((row,index) => `
+            <tr>
+                <td class="model-name">
+                    ${row.Model}
+                    ${index === 0
+                        ? '<span class="badge badge-green">Top accuracy</span>'
+                        : ''}
+                </td>
+                ${metrics.map(metric =>
+                    `<td class="score">${percent(row[metric])}</td>`
+                ).join("")}
+            </tr>
+        `).join("");
+
+    function ranking(metric) {
+
+        return [...data]
+            .sort((a,b) => b[metric] - a[metric])
+            .map((row,index) =>
+                createBar(
+                    `${index + 1}. ${row.Model}`,
+                    row[metric],
+                    index === 0 ? "#12b8a6" : "#4388d1"
+                )
+            ).join("");
+
+    }
+
+    document.getElementById("accuracyRanking").innerHTML =
+        ranking("Accuracy");
+
+    document.getElementById("f1Ranking").innerHTML =
+        ranking("F1 Score");
+
+    document.getElementById("metricWinners").innerHTML =
+        metrics.map((metric,index) => {
+
+            const best = winner(metric);
+
+            return `
+                <div class="finding">
+                    <h4>${metric} Leader</h4>
+                    <p>
+                        ${best.Model} recorded the highest
+                        ${metric} of ${percent(best[metric])}.
+                    </p>
+                </div>
+            `;
+
+        }).join("");
+
+}
+
+
+// ======================================================
+// 7. VISUALISATIONS
+// ======================================================
+
+function renderMetricChart(metric) {
+
+    document.getElementById("metricChart").innerHTML =
+        data.map((row,index) => `
+            <div class="chart-row">
+
+                <div class="chart-label">${row.Model}</div>
+
+                <div class="chart-track">
+                    <div class="chart-fill"
+                         style="
+                         width:${row[metric] * 100}%;
+                         background:${colors[index % colors.length]}">
+                    </div>
+                </div>
+
+                <div class="chart-value">
+                    ${percent(row[metric])}
+                </div>
+
+            </div>
+        `).join("");
+
+}
+
+
+function renderAllCharts() {
+
+    document.getElementById("allCharts").innerHTML =
+        metrics.map((metric,index) => `
+
+            <div style="margin-bottom:28px">
+
+                <h4 style="
+                    font-size:12px;
+                    color:#40576a;
+                    margin-bottom:15px">
+                    ${metric}
+                </h4>
+
+                ${data.map((row,i) => `
+
+                    <div class="chart-row" style="margin-bottom:12px">
+
+                        <div class="chart-label">${row.Model}</div>
+
+                        <div class="chart-track">
+                            <div class="chart-fill"
+                                 style="
+                                 width:${row[metric]*100}%;
+                                 background:${colors[index]}">
+                            </div>
+                        </div>
+
+                        <div class="chart-value">
+                            ${percent(row[metric])}
+                        </div>
+
+                    </div>
+
+                `).join("")}
+
+            </div>
+
+        `).join("");
+
+}
+
+
+// ======================================================
+// 8. ANALYTICAL FINDINGS
+// ======================================================
+
+function renderFindings() {
+
+    const acc = winner("Accuracy");
+    const prec = winner("Precision");
+    const rec = winner("Recall");
+    const f1 = winner("F1 Score");
+
+    const average = data.reduce(
+        (sum,row) => sum + row.Accuracy,0
+    ) / data.length;
+
+    const findings = [
+
+        {
+            title: "Highest Accuracy",
+            text: `${acc.Model} achieved the highest accuracy of ${percent(acc.Accuracy)}.`
+        },
+
+        {
+            title: "Highest Precision",
+            text: `${prec.Model} recorded the highest precision of ${percent(prec.Precision)}.`
+        },
+
+        {
+            title: "Highest Recall",
+            text: `${rec.Model} achieved the highest recall of ${percent(rec.Recall)}.`
+        },
+
+        {
+            title: "Highest F1 Score",
+            text: `${f1.Model} achieved the highest F1 Score of ${percent(f1["F1 Score"])}.`
+        },
+
+        {
+            title: "Average Accuracy",
+            text: `The mean accuracy across the evaluated models is ${percent(average)}.`
+        }
+
+    ];
+
+    document.getElementById("findings").innerHTML =
+        findings.map(item => `
+            <div class="finding">
+                <h4>${item.title}</h4>
+                <p>${item.text}</p>
+            </div>
+        `).join("");
+
+}
+
+
+// ======================================================
+// 9. DOWNLOAD CSV
+// ======================================================
+
+function downloadFile(content, filename, type) {
+
+    const blob = new Blob(
+        [content],
+        {type:type}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+document.getElementById("downloadCSV").addEventListener(
+    "click", () => {
+
+        const headers = [
+            "Model",
+            ...metrics
+        ];
+
+        const rows = data.map(row =>
+            headers.map(header =>
+                `"${String(row[header]).replace(/"/g,'""')}"`
+            ).join(",")
+        );
+
+        downloadFile(
+            [headers.join(","),...rows].join("\n"),
+            "hospital_model_evaluation.csv",
+            "text/csv"
+        );
+
+    }
+);
+
+
+// ======================================================
+// 10. DOWNLOAD ANALYSIS SUMMARY
+// ======================================================
+
+document.getElementById("downloadReport").addEventListener(
+    "click", () => {
+
+        let report = `
+HOSPITAL MACHINE LEARNING MODEL EVALUATION
+ACADEMIC PROJECT SUMMARY
+
+Number of models evaluated: ${data.length}
+
+`;
+
+        metrics.forEach(metric => {
+
+            const best = winner(metric);
+
+            report += `
+Highest ${metric}:
+${best.Model} — ${percent(best[metric])}
+
+`;
+
+        });
+
+        report += `
+IMPORTANT LIMITATIONS
+
+The underlying prediction task, patient-level data,
+validation methodology and clinical outcomes are not
+provided in the supplied evaluation dataset.
+
+These results do not establish clinical effectiveness.
+
+`;
+
+        downloadFile(
+            report,
+            "hospital_analysis_summary.txt",
+            "text/plain"
+        );
+
+    }
+);
+
+
+// ======================================================
+// 11. INTERACTIVE NAVIGATION
+// ======================================================
+
+const titles = {
+    home: "Dashboard Overview",
+    dataset: "Dataset Explorer",
+    performance: "Model Performance",
+    visualisations: "Data Visualisations",
+    analysis: "Analytical Findings",
+    about: "About This Project"
+};
+
+
+function openTab(tabName) {
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    const selected = document.getElementById(tabName);
+
+    if (!selected) return;
+
+    selected.classList.add("active");
+
+    const nav = document.querySelector(
+        `.nav-btn[data-tab="${tabName}"]`
+    );
+
+    if (nav) nav.classList.add("active");
+
+    document.getElementById("pageTitle").textContent =
+        titles[tabName];
+
+    document.getElementById("sidebar").classList.remove("open");
+
+    window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+
+    button.addEventListener("click", () => {
+        openTab(button.dataset.tab);
+    });
+
+});
+
+
+document.querySelectorAll("[data-go]").forEach(button => {
+
+    button.addEventListener("click", () => {
+        openTab(button.dataset.go);
+    });
+
+});
+
+
+document.getElementById("menuBtn").addEventListener(
+    "click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+    }
+);
+
+
+// ======================================================
+// 12. SEARCH
+// ======================================================
+
+document.getElementById("searchInput").addEventListener(
+    "input", event => {
+        renderDataset(event.target.value);
+    }
+);
+
+
+// ======================================================
+// 13. METRIC SELECTOR
+// ======================================================
+
+document.getElementById("metricSelect").addEventListener(
+    "change", event => {
+        renderMetricChart(event.target.value);
+    }
+);
+
+
+// ======================================================
+// 14. RENDER EVERYTHING
+// ======================================================
+
+function renderAll() {
+
+    renderDashboard();
+    renderDataset();
+    renderPerformance();
+    renderMetricChart("Accuracy");
+    renderAllCharts();
+    renderFindings();
+
+}
+
+
+// ======================================================
+// 15. START WEBSITE
+// ======================================================
+
+renderAll();
+loadData();
+
+</script>
+
+</body>
+</html>
